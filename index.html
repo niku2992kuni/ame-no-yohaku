@@ -1,37 +1,76 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1929">
+<meta name="description" content="雨の余白 — 雨に包まれる、静かなひととき。">
+<meta property="og:title" content="雨の余白">
+<meta property="og:description" content="雨に包まれる、静かなひととき。">
+<meta property="og:type" content="website">
 <title>雨の余白</title>
 <style>
-body {
-  background: #101c2c;
-  color: #d5e2ef;
-  font-family: sans-serif;
-  text-align: center;
-  padding: 80px 20px;
-}
-h1 {
-  letter-spacing: 8px;
-  font-weight: normal;
-}
-p {
-  color: #9aafc5;
-}
-audio {
-  width: 100%;
-  max-width: 360px;
-  margin-top: 30px;
-}
+:root{color-scheme:dark;--ink:#e6eef8;--muted:#9cb3ca;--line:rgba(181,212,240,.16);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:#091421;color:var(--ink);min-height:100svh;display:grid;place-items:center;padding:clamp(20px,6vw,64px) 20px;position:relative;isolation:isolate;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 78%,#34536b55,transparent 44%),radial-gradient(ellipse at 20% 25%,#38567559,transparent 60%),linear-gradient(155deg,#142c43,#091421 59%,#0b1c2c)}
+.rain{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;mask-image:linear-gradient(#000, #000b 72%,transparent);opacity:.5}
+.drop{position:absolute;top:-140px;width:1px;height:var(--length);left:var(--left);background:linear-gradient(transparent,#c2dbf0a1);transform:rotate(12deg);animation:fall var(--speed) linear infinite;animation-delay:var(--delay)}
+@keyframes fall{to{transform:translate(-22vw,calc(100vh + 280px)) rotate(12deg)}}
+main{width:min(100%,450px);text-align:center}
+.art{position:relative;overflow:hidden;aspect-ratio:1.13;border-radius:22px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 100%,#7393ae55,transparent 52%),radial-gradient(ellipse at 33% 32%,#476b8477,transparent 56%),linear-gradient(155deg,#1d3a51,#0d2034 64%,#162d3e);box-shadow:0 22px 70px #0005,inset 0 0 80px #08131f66;display:grid;place-items:center}
+.art::before{content:"";position:absolute;inset:0;opacity:.6;background:repeating-linear-gradient(103deg,transparent 0 29px,#bad7ec20 30px,transparent 31px 53px),repeating-linear-gradient(103deg,transparent 0 57px,#dce9f51a 58px,transparent 59px 93px);mask-image:linear-gradient(#000,transparent 70%,#0008)}
+.art::after{content:"";position:absolute;inset:0;opacity:.75;background:radial-gradient(ellipse 8px 5px at 11% 78%,#bbd5ea5c,transparent 75%),radial-gradient(ellipse 12px 7px at 83% 85%,#7fb3d088,transparent 85%),radial-gradient(ellipse 38px 12px at 65% 92%,#7fb3d077,transparent 85%),radial-gradient(ellipse 50px 7px at 35% 95%,#a8c9df55,transparent 80%)}
+.art-text{z-index:1;padding:24px;position:relative}
+h1{margin:0;text-indent:.18em;font-weight:400;font-size:clamp(32px,8vw,48px);letter-spacing:.18em;text-shadow:0 2px 28px #061525}
+.roman{font-family:Georgia,serif;letter-spacing:.22em;text-transform:uppercase;font-size:10px;color:#bfd0de;margin:18px 0 0}
+.player{margin-top:24px;padding:24px clamp(18px,5vw,28px);text-align:left;border:1px solid var(--line);border-radius:22px;background:rgba(12,26,41,.85);box-shadow:0 16px 36px #0003}
+.track{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+h2{font-weight:500;font-size:18px;margin:0 0 6px}
+caption,p{margin:0}.sub{color:var(--muted);font-size:12px;line-height:1.8}
+.time{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+audio{width:100%;height:54px;display:block}
+.status{margin-top:12px;font-size:12px;line-height:1.7;color:#ffc8bb}
+.status[hidden]{display:none}
+footer{margin:24px 0 0;font-size:12px;color:var(--muted);letter-spacing:.05em;line-height:1.8}
+@media(prefers-reduced-motion:reduce){.drop{animation:none;top:var(--still);opacity:.45}}
+@media(max-width:360px){.player{padding:18px 12px}}
 </style>
 </head>
 <body>
-<h1>雨の余白</h1>
-<p>雨音に包まれる、静かなひととき。</p>
-<audio controls preload="metadata">
-  <source src="雨の余白.mp3" type="audio/mpeg">
-</audio>
+<div class="rain" id="rain" aria-hidden="true"></div>
+<main>
+  <div class="art">
+    <div class="art-text"><h1>雨の余白</h1><p class="roman">Ame no Yohaku</p></div>
+  </div>
+  <section class="player" aria-label="音楽プレーヤー">
+    <div class="track">
+      <div><h2>雨の余白</h2><p class="sub">雨に包まれる、静かなひととき。</p></div>
+      <span class="time" id="duration">4:33</span>
+    </div>
+    <audio id="audio" controls preload="metadata" src="./雨の余白.mp3" aria-label="雨の余白を再生">
+      お使いのブラウザは音楽再生に対応していません。
+      <a href="./雨の余白.mp3">MP3を開く</a>
+    </audio>
+    <p class="status" id="error" role="status" hidden>音楽を読み込めませんでした。ページを再読み込みしてください。</p>
+  </section>
+  <footer>静かな時間のおともに。</footer>
+</main>
+<script>
+const audio=document.getElementById('audio');
+const duration=document.getElementById('duration');
+const error=document.getElementById('error');
+audio.addEventListener('loadedmetadata',()=>{if(Number.isFinite(audio.duration)){const sec=Math.floor(audio.duration);duration.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}error.hidden=true});
+audio.addEventListener('error',()=>{error.hidden=false});
+const rain=document.getElementById('rain');
+for(let i=0;i<54;i++){
+ const d=document.createElement('span');d.className='drop';
+ d.style.setProperty('--left',((i*37.17)%122)+'%');
+ d.style.setProperty('--length',(35+(i*13)%92)+'px');
+ d.style.setProperty('--speed',(1.4+(i*0.21)%1.8)+'s');
+ d.style.setProperty('--delay',(-(i*0.39)%4)+'s');
+ d.style.setProperty('--still',((i*19)%100)+'%');
+ rain.appendChild(d);
+}
+</script>
 </body>
 </html>
